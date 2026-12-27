@@ -1,0 +1,12 @@
+services:
+  imrane-bot:
+    build: .
+    container_name: imrane-bot
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./session:/app/session
+      - ./data:/app/data
