@@ -228,19 +228,19 @@ async function startImraneBot() {
                 try {
                     let code = await sock.requestPairingCode(cleanPhone);
                     code = code?.match(/.{1,4}/g)?.join('-') || code;
-                    console.log('\n' + chalk.black(chalk.bgGreenBright(`  كود الربط (PAIRING CODE): ${code}  `)));
+                    console.log('\n' + chalk.black(chalk.bgGreenBright(`  PAIRING CODE: ${code}  `)));
                     console.log(chalk.yellow([
                         '',
-                        'طريقة الربط فواتساب:',
-                        '1. فتح WhatsApp',
-                        '2. الإعدادات > الأجهزة المرتبطة > ربط جهاز',
-                        '3. اختار "الربط برقم الهاتف فقط"',
-                        `4. دخل الكود: ${code}`,
+                        'How to link WhatsApp:',
+                        '1. Open WhatsApp',
+                        '2. Settings > Linked Devices > Link a Device',
+                        '3. Tap "Link with phone number instead"',
+                        `4. Enter code: ${code}`,
                         '',
                     ].join('\n')));
                     setBotState('pairing', { phone: cleanPhone, pairingCode: code });
                 } catch (error) {
-                    console.error(chalk.red('❌ فشل استخراج Pairing Code:'), error?.message || error);
+                    console.error(chalk.red('[ERROR] Failed to request pairing code:'), error?.message || error);
                     setBotState('error', { lastError: String(error?.message || error) });
                 }
             }, 3000);
@@ -251,17 +251,17 @@ async function startImraneBot() {
             const { connection, lastDisconnect } = s;
 
             if (connection === 'connecting') {
-                console.log(chalk.yellow('🔄 جاري الاتصال بواتساب (Pairing Code Mode)...'));
+                console.log(chalk.yellow('[INFO] Connecting to WhatsApp (Pairing Code Mode)...'));
                 setBotState('connecting');
             }
 
             if (connection === 'open') {
                 setBotState('connected', { user: sock.user?.id || '' });
                 console.log(chalk.cyan('\n< ================================================== >'));
-                console.log(chalk.bold.green(`  🤖 ${settings.botName} • النسخة ${settings.version}`));
-                console.log(chalk.magenta(`  👤 المطور: ${settings.botOwner} (+${owner.join(', +')})`));
-                console.log(chalk.magenta(`  🔐 نظام الربط: Pairing Code فقط (بلا QR)`));
-                console.log(chalk.green(`  ✅ البوت متصل وجاهز للعمل!`));
+                console.log(chalk.bold.green(`  [BOT]   ${settings.botName} v${settings.version}`));
+                console.log(chalk.magenta(`  [OWNER] ${settings.botOwner} (+${owner.join(', +')})`));
+                console.log(chalk.magenta(`  [AUTH]  Pairing Code ONLY (No QR)`));
+                console.log(chalk.green(`  [STATE] Connected and ready!`));
                 console.log(chalk.cyan('< ================================================== >\n'));
 
                 try {

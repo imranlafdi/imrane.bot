@@ -416,11 +416,11 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 }
                 await unbanCommand(sock, chatId, message);
                 break;
-            case userMessage === '.help' || userMessage === '.menu' || userMessage === '.bot' || userMessage === '.list':
+            case userMessage === '.help' || userMessage === '.menu' || userMessage === '.bot' || userMessage === '.list' || userMessage === '.اوامر' || userMessage === '.أوامر' || userMessage === '.قائمة' || userMessage === '.القائمة' || userMessage === '.مساعدة':
                 await helpCommand(sock, chatId, message, global.channelLink);
                 commandExecuted = true;
                 break;
-            case userMessage === '.sticker' || userMessage === '.s':
+            case userMessage === '.sticker' || userMessage === '.s' || userMessage === '.ملصق':
                 await stickerCommand(sock, chatId, message);
                 commandExecuted = true;
                 break;
@@ -952,7 +952,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
             case userMessage.startsWith('.play') || userMessage.startsWith('.mp3') || userMessage.startsWith('.ytmp3') || userMessage.startsWith('.song'):
                 await songCommand(sock, chatId, message);
                 break;
-            case userMessage.startsWith('.video') || userMessage.startsWith('.ytmp4'):
+            case userMessage.startsWith('.video') || userMessage.startsWith('.ytmp4') || /^(\.yt|\.youtube)(\s|$)/.test(userMessage):
                 await videoCommand(sock, chatId, message);
                 break;
             case userMessage.startsWith('.tiktok') || userMessage.startsWith('.tt'):
@@ -1194,6 +1194,26 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 break;
             case userMessage === '.resetai' || userMessage === '.clearai':
                 await aiCommand(sock, chatId, message);
+                break;
+            case userMessage.startsWith('.buttons'):
+                if (!message.key.fromMe && !senderIsOwnerOrSudo) {
+                    await sock.sendMessage(chatId, { text: '❌ غير المطور (imrane) اللي يقدر يبدل وضع الأزرار.' }, { quoted: message });
+                    break;
+                }
+                {
+                    const arg = userMessage.split(/\s+/)[1];
+                    if (arg === 'on') {
+                        settings.interactiveButtons = true;
+                        await sock.sendMessage(chatId, { text: '✅ تم تفعيل الأزرار التفاعلية (NativeFlow Interactive).' }, { quoted: message });
+                    } else if (arg === 'off') {
+                        settings.interactiveButtons = false;
+                        await sock.sendMessage(chatId, { text: '✅ تم التحويل للوضع النصي السريع (Text Mode — مضمون 100%).' }, { quoted: message });
+                    } else {
+                        await sock.sendMessage(chatId, {
+                            text: `🔘 وضع الأزرار الحالي: *${settings.interactiveButtons ? 'ON (NativeFlow)' : 'OFF (Text Mode)'}*\n\n• \`.buttons on\` — تفعيل الأزرار التفاعلية\n• \`.buttons off\` — الوضع النصي المضمون 100%`,
+                        }, { quoted: message });
+                    }
+                }
                 break;
             default:
                 if (isGroup) {
